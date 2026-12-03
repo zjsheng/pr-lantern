@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>PR Lantern • Public pull requests</title>
+<style>
+* { box-sizing: border-box }
+:root { --ink:#17233a; --muted:#53647a; --line:#dbe1e8; --blue:#204fbc }
+body { margin:0; background:#f5f7fa; color:var(--ink); font:15px/1.5 system-ui,sans-serif }
+main, header { max-width:1080px; width:92%; margin:auto }
+header { display:flex; align-items:center; justify-content:space-between; padding:26px 0 }
+.brand { font-size:20px; font-weight:750; letter-spacing:-.7px; display:flex; align-items:center; gap:12px }
+.lantern { display:inline-block; background:#ffb73d; width:19px; height:21px; border-radius:45%;
+  border:2px solid var(--ink); box-shadow:inset 4px 0 #ed7322,inset -4px 0 #ed7322; position:relative }
+.lantern::before,.lantern::after { content:""; position:absolute; background:var(--ink); width:11px; height:4px; left:2px; border-radius:2px }
+.lantern::before { top:-5px }
+.lantern::after { bottom:-5px }
+a { color:inherit; text-decoration:none }
+a:hover { color:var(--blue); text-decoration:underline }
+header a { color:var(--muted); font-weight:600; font-size:14px }
+.hero { isolation:isolate; position:relative; background:linear-gradient(118deg,#101e36 25%,#28395b 63%,#635372);
+  color:white; padding:46px 5%; overflow:hidden; border-radius:20px }
+.land { position:absolute; inset:0 0 0 45%; z-index:-1; overflow:hidden;
+  background:radial-gradient(ellipse at 73% 72%,#ffc778 0%,#ed826492 23%,transparent 61%) }
+.sun { position:absolute; top:23%; right:17%; width:23%; aspect-ratio:1; border-radius:50%;
+  background:linear-gradient(#fff1bd,#ffb059); box-shadow:0 0 55px #ffbd716b }
+.land::before, .land::after { position:absolute; content:""; inset:0; z-index:1 }
+.land::before { background:linear-gradient(90deg,transparent,#424365 40%,#353858);
+  clip-path:polygon(0 82%,18% 60%,24% 67%,43% 44%,60% 64%,68% 59%,77% 65%,100% 40%,100% 100%,0 100%) }
+.land::after { background:linear-gradient(90deg,transparent,#1c2c4a 43%,#131e34);
+  clip-path:polygon(0 80%,26% 59%,49% 77%,68% 85%,89% 57%,100% 53%,100% 100%,0 100%) }
+h1 { font-size:clamp(30px,4vw,46px); line-height:1.14; margin:0; letter-spacing:-1.6px }
+.hero p { margin:10px 0 26px; color:#dce3f3 }
+form { display:flex; width:min(100%,490px); align-items:center; background:white; padding:5px 5px 5px 14px; border-radius:12px; gap:6px; color:var(--muted) }
+input,button,select { font:inherit; min-width:0; color:inherit }
+input,select { border:1px solid #bbc6d4; padding:10px 12px; border-radius:8px; background:white }
+form input { flex:1; padding:10px 0; color:var(--ink); border:none }
+form input:focus { outline:none }
+form:focus-within, :focus-visible { outline:3px solid #6ba4fc; outline-offset:3px }
+button { cursor:pointer; background:white; font-size:14px; font-weight:650; border:1px solid #bcc8d7; border-radius:8px; padding:10px 15px }
+button:hover { background:#ecf2ff }
+form button { background:#ffbf56; color:#192238; border:0; padding:12px 20px }
+form button:hover { background:#ffce7c }
+button:disabled { cursor:default; opacity:.55 }
+#status { margin:16px 2px; color:var(--muted); font-size:14px; overflow-wrap:anywhere }
+#status.error { color:#a12926 }
+h2 { font-size:22px; letter-spacing:-.6px; margin:0; overflow-wrap:anywhere }
+section { margin:22px 0 48px }
+.bar, .controls, .filters { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.bar { justify-content:space-between; margin-bottom:16px }
+.controls { margin-bottom:16px }
+.controls input { flex:1; min-width:180px }
+.filters { gap:5px }
+.filters button { border:1px solid transparent; background:transparent; color:var(--muted); padding:10px 12px }
+.filters button:hover { background:#e5ebf5 }
+.filters [aria-pressed=true] { background:var(--ink); color:white }
+.panel { container-type:inline-size; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:white }
+table { border-collapse:collapse; width:100%; text-align:left }
+th { font-size:13px; font-weight:600; background:#ecf0f6; color:var(--muted) }
+td,th { padding:14px 18px }
+td { border-top:1px solid var(--line); font-size:14px }
+td:first-child { width:100%; overflow-wrap:anywhere }
+td a { display:block; font-size:15px; font-weight:600 }
+td small { display:block; margin-top:4px; color:var(--muted); font-size:13px }
+td time { color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums }
+.state { display:inline-flex; align-items:center; gap:6px; border-radius:16px; padding:4px 10px; font-size:13px; font-weight:600; background:#edf0f5; color:#435368 }
+.state::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor }
+.Open { color:#11714c; background:#dcf6eb }
+.Merged { color:#6a39a5; background:#f1e7ff }
+.Closed { color:#a63539; background:#ffe9e9 }
+#empty { text-align:center; padding:22px; color:var(--muted) }
+#more { display:block; margin:18px auto }
+[hidden] { display:none!important }
+@container (width < 640px) {
+  thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  table,tbody { display:block }
+  tr { display:flex; flex-wrap:wrap; align-items:center; padding:15px; gap:10px; border-top:1px solid var(--line) }
+  tr:first-child { border-top:0 }
+  td { border:0; padding:0 }
+  td:last-child::before { content:"Updated "; color:var(--muted) }
+}
+@media (max-width:720px) {
+  header { padding:20px 0 }
+  .hero { padding:28px 18px }
+  .land { inset:0 0 0 54%; opacity:.36 }
+  .hero p { max-width:80%; font-size:14px }
+  form button { padding:12px }
+  .filters { width:100% }
+  .filters button { padding:9px 8px; font-size:13px }
+  input { font-size:16px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="lantern" aria-hidden="true"></span>PR Lantern</div>
+  <a href="https://github.com/zjsheng/pr-lantern" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+<main>
+  <div class="hero">
+    <div class="land" aria-hidden="true"><div class="sun"></div></div>
+    <h1>Find your pull requests</h1>
+    <p>Browse public GitHub contributions and export a Markdown report.</p>
+    <form id="lookup">
+      <span aria-hidden="true">@</span>
+      <input id="login" aria-label="GitHub username" placeholder="GitHub username" required autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button id="submit">Look up →</button>
+    </form>
+  </div>
+  <p id="status" role="status">Enter a username to search GitHub directly. No sign-in required.</p>
+  <section id="results" hidden aria-label="Search results">
+    <div class="bar">
+      <h2 id="heading"></h2>
+      <button id="download">↓ Export Markdown</button>
+    </div>
+    <div class="controls">
+      <div class="filters" role="group" aria-label="Filter by status"></div>
+      <input type="search" aria-label="Filter by repository, title or PR number" placeholder="Filter by repo, title or #…" id="filter">
+    </div>
+    <div class="panel">
+      <table aria-label="Public pull requests, most recently updated first">
+        <thead><tr><th scope="col">Pull request</th><th scope="col">Status</th><th scope="col">Updated</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+      <p id="empty" hidden>No matching pull requests. Try another filter.</p>
+    </div>
+    <button id="more">Load more</button>
+  </section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const states = ['All', 'Open', 'Draft', 'Merged', 'Closed'];
+const tabs = new Map();
+let active = 'All';
+let author = '';
+let rows = [];
+let page = 0;
+let busy = false;
+let hasMore = false;
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function parsePull(item) {
+  const url = new URL(item.html_url);
+  const match = /^\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)$/.exec(url.pathname);
+  if (url.origin !== 'https://github.com' || !match || !item.pull_request) {
+    throw new Error('Unexpected pull request data. Please retry.');
+  }
+  let state = item.draft ? 'Draft' : 'Open';
+  if (item.pull_request.merged_at) state = 'Merged';
+  else if (item.state === 'closed') state = 'Closed';
+  return {
+    repo: match[1], number: match[2], href: url.href, title: item.title,
+    state, updated: item.updated_at
+  };
+}
+
+function filteredRows() {
+  const term = byId('filter').value.trim().toLowerCase();
+  return rows.filter(row => (active === 'All' || row.state === active) &&
+    (row.repo + ' #' + row.number + ' ' + row.title).toLowerCase().includes(term));
+}
+
+function render() {
+  const visible = filteredRows();
+  byId('heading').textContent = '@' + author + ' · ' + visible.length + ' shown';
+  for (const [state, button] of tabs) {
+    const count = state === 'All' ? rows.length : rows.filter(row => row.state === state).length;
+    button.textContent = state + ' ' + count;
+    button.setAttribute('aria-pressed', String(state === active));
+  }
+  const fragment = document.createDocumentFragment();
+  for (const row of visible) {
+    const tr = document.createElement('tr');
+    const details = document.createElement('td');
+    const link = element('a', row.title);
+    link.href = row.href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    details.append(link, element('small', row.repo + ' #' + row.number));
+    const state = element('span', row.state);
+    state.className = 'state ' + row.state;
+    const time = element('time', row.updated.slice(0, 10));
+    time.dateTime = row.updated;
+    time.title = new Date(row.updated).toLocaleString();
+    tr.append(details, element('td', ''), element('td', ''));
+    tr.cells[1].append(state);
+    tr.cells[2].append(time);
+    fragment.append(tr);
+  }
+  byId('list').replaceChildren(fragment);
+  byId('empty').hidden = visible.length > 0;
+  byId('download').disabled = !visible.length || busy;
+  byId('more').hidden = !hasMore;
+}
+
+function status(message, error = false) {
+  byId('status').classList.toggle('error', error);
+  byId('status').textContent = message;
+}
+
+async function lookup(name, nextPage) {
+  if (busy) return;
+  busy = true;
+  const fresh = nextPage === 1;
+  for (const id of ['login', 'submit', 'more', 'download']) byId(id).disabled = true;
+  if (fresh) byId('results').hidden = true;
+  status('Searching GitHub for @' + name + '…');
+  const params = new URLSearchParams({
+    q: 'is:pr is:public author:' + name,
+    sort: 'updated', order: 'desc', per_page: '100', page: String(nextPage)
+  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch('https://api.github.com/search/issues?' + params, {
+      credentials: 'omit', signal: controller.signal
+    });
+    if (response.status === 403 || response.status === 429) {
+      throw new Error('GitHub limited this request. Wait a minute and try again.');
+    }
+    if (response.status === 422) throw new Error('Check the username. GitHub could not run that search.');
+    if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status + '. Please retry.');
+    const data = await response.json();
+    if (data.incomplete_results) throw new Error('GitHub returned partial results. Please retry.');
+    const batch = data.items.map(parsePull);
+    const all = fresh ? batch : rows.concat(batch);
+    rows = [...new Map(all.map(row => [row.href, row])).values()];
+    if (fresh) {
+      active = 'All';
+      byId('filter').value = '';
+    }
+    author = name;
+    page = nextPage;
+    hasMore = page < 10 && page * 100 < data.total_count && batch.length === 100;
+    byId('results').hidden = rows.length === 0;
+    if (rows.length === 0) status('No public pull requests found for @' + name + '.');
+    else {
+      const limit = data.total_count > 1000 ? ' GitHub Search exposes the first 1,000.' : '';
+      status(rows.length + ' of ' + data.total_count + ' public PRs loaded. Filters and export use loaded rows.' + limit);
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') status('The search timed out. Please retry.', true);
+    else if (error instanceof TypeError) status('Could not reach GitHub. Check your connection and retry.', true);
+    else status(error.message, true);
+  } finally {
+    clearTimeout(timer);
+    busy = false;
+    for (const id of ['login', 'submit', 'more']) byId(id).disabled = false;
+    render();
+  }
+}
+
+for (const state of states) {
+  const button = element('button', state);
+  button.addEventListener('click', () => {
+    active = state;
+    render();
+  });
+  tabs.set(state, button);
+  document.querySelector('.filters').append(button);
+}
+byId('lookup').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = byId('login').value.trim().replace(/^@/, '');
+  if (!/^[\w-]{1,100}$/.test(name)) {
+    status('Enter a GitHub username, for example octocat.', true);
+    byId('login').focus();
+    return;
+  }
+  byId('login').value = name;
+  lookup(name, 1);
+});
+byId('filter').addEventListener('input', render);
+byId('more').addEventListener('click', () => lookup(author, page + 1));
+
+function escapeMarkdown(text) {
+  return text.replace(/[\r\n]+/g, ' ').replace(/[\\`*_[\]<>&~|!]/g, '\\$&');
+}
+
+byId('download').addEventListener('click', () => {
+  const visible = filteredRows();
+  const lines = ['# Public pull requests by ' + author, '', visible.length + ' selected • Dates in UTC', ''];
+  for (const row of visible) {
+    const label = row.repo + ' #' + row.number;
+    lines.push('- [' + label + '](' + row.href + ') · ' + row.state + ' · ' +
+      row.updated.slice(0, 10) + ' · ' + escapeMarkdown(row.title));
+  }
+  const url = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/markdown' }));
+  const anchor = document.createElement('a');
+  anchor.download = author + '-pull-requests.md';
+  anchor.href = url;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</body>
+</html>
